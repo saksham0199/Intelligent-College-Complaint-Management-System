@@ -3,6 +3,7 @@ import re
 import json
 import sqlite3
 import secrets
+import tempfile
 import urllib.request
 from datetime import datetime, timedelta
 
@@ -12,8 +13,17 @@ from werkzeug.utils import secure_filename
 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.environ.get("COMPLAINT_DB_PATH", os.path.join(BASE_DIR, "complaints.db"))
-UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
+VERCEL_RUNTIME = os.environ.get("VERCEL") == "1"
+RUNTIME_DATA_DIR = (
+    os.path.join(tempfile.gettempdir(), "campuscare")
+    if VERCEL_RUNTIME
+    else BASE_DIR
+)
+DB_PATH = os.environ.get(
+    "COMPLAINT_DB_PATH",
+    os.path.join(RUNTIME_DATA_DIR, "complaints.db"),
+)
+UPLOAD_DIR = os.path.join(RUNTIME_DATA_DIR, "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 app = Flask(

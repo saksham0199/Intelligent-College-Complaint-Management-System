@@ -43,6 +43,26 @@ Copy `.env.example` and configure optional provider values. The `.env` file is n
 
 Without `AI_API_KEY` and `AI_API_URL`, Campus AI uses clearly labeled rule-based responses.
 
+## Vercel deployment
+
+Vercel detects the root Flask application from `app.py` and `requirements.txt`;
+no Node build command or output directory is required. Set `FLASK_SECRET` to a
+long, persistent random secret in Vercel's Project Settings → Environment
+Variables so signed sessions remain valid across function instances. Configure
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` if the app should seed an administrator.
+`AI_API_KEY` and `AI_API_URL` are optional; without them the assistant uses its
+rule-based fallback.
+
+Vercel Functions cannot write into the deployed source bundle. When `VERCEL=1`,
+the app places SQLite and uploads under `/tmp/campuscare` to avoid import-time
+write failures. This directory is temporary and instance-local: SQLite users,
+complaints, and uploads are **not durable or shared between function instances**.
+This workaround can prevent a read-only-filesystem startup failure, but does not
+make the SQLite-backed app production-ready. Configure a persistent database
+and object storage, then migrate the runtime before relying on Vercel for real
+complaint data. The included Supabase SQL migrations alone do not connect the
+Flask app to Supabase.
+
 ## Testing
 
 ```powershell
